@@ -47,10 +47,10 @@
         <div class="builder-head"><div class="builder-title"><span class="builder-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-10Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>إعداد APK</strong><small>تجميع فعلي على خادم بناء مؤقت</small></span></div><span class="local-tag">HTML · CSS · JS</span></div>
         <div class="builder-body">
           <label class="upload-zone" id="dropzone" for="sourceFile"><span class="upload-symbol"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>اختر مشروع الويب المضغوط</strong><p>ZIP يحتوي index.html وملفات HTML/CSS/JS · حد 25 ميغابايت</p><span class="browse-label">تحديد ملف ZIP من الجهاز</span><span class="file-name" id="fileName"></span><input id="sourceFile" type="file" accept=".zip,application/zip" aria-label="اختر ملف ZIP لمشروع ويب من جهازك"></label>
-          <div class="settings"><div class="field"><label for="appName">اسم التطبيق</label><input id="appName" type="text" value="تطبيقي" maxlength="42" autocomplete="off"></div><div class="field"><label for="packageId">معرّف الحزمة</label><input id="packageId" type="text" dir="ltr" value="com.siraaj.app" maxlength="150" autocomplete="off" spellcheck="false"></div><div class="field"><label>نوع البناء</label><strong>APK موقّع للتثبيت والاختبار</strong></div><button class="btn btn-primary build-button" id="buildBtn" disabled>إنشاء APK</button></div>
+          <div class="settings"><div class="field"><label for="appName">اسم التطبيق</label><input id="appName" type="text" value="تطبيقي" maxlength="42" autocomplete="off"></div><div class="field"><label for="packageId">معرّف الحزمة</label><input id="packageId" type="text" dir="ltr" value="com.siraaj.app" maxlength="150" autocomplete="off" spellcheck="false"></div><div class="field"><label for="accessCode">رمز الوصول الخاص بالبناء</label><input id="accessCode" type="password" dir="ltr" placeholder="أدخل الرمز الذي وصلك" autocomplete="off" spellcheck="false"><small style="display:block;color:#9296aa;font-size:10px;margin-top:5px">لا يُحفظ في ملفات الموقع؛ يُرسل عبر اتصال HTTPS عند البناء.</small></div><div class="field"><label>نوع البناء</label><strong>APK موقّع للتثبيت والاختبار</strong></div><button class="btn btn-primary build-button" id="buildBtn" disabled>إنشاء APK</button></div>
           <label class="upload-consent"><input id="uploadConsent" type="checkbox"><span><strong>أوافق على رفع ملف ZIP إلى خادم البناء لإنشاء APK.</strong><br>تُحذف ملفات المشروع المؤقتة بعد انتهاء البناء، ويُحذف APK بعد 30 دقيقة.</span></label>
         </div>
-        <div class="demo-output" id="buildOutput" role="status" aria-live="polite"><strong id="buildTitle">جاهز للبناء</strong><span id="buildMessage">اختر ZIP ووافق على رفعه لبدء إنشاء APK.</span><span id="downloadSlot"></span></div>
+        <div class="demo-output" id="buildOutput" role="status" aria-live="polite"><strong id="buildTitle">جاهز للبناء</strong><span id="buildMessage">أدخل رمز الوصول، واختر ZIP ووافق على رفعه لبدء إنشاء APK.</span><span id="downloadSlot"></span></div>
       </div>
       <p class="demo-callout"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10 3.8 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L14 3.8a2.3 2.3 0 0 0-4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>يدعم حالياً مواقع ويب ثابتة جاهزة فقط. لا يدعم مشاريع Flutter أو React أو Node.js التي تحتاج خطوة بناء مسبقة. APK موقّع بمفتاح تطوير للاختبار، وليس للنشر على Google Play.</span></p>
     </section>
@@ -78,13 +78,14 @@
     const dropzone=document.getElementById('dropzone');
     const appName=document.getElementById('appName');
     const packageId=document.getElementById('packageId');
+    const accessCode=document.getElementById('accessCode');
     let selectedFile=null;
     let building=false;
     function setStatus(heading,text,kind=''){
       title.textContent=heading;message.textContent=text;downloadSlot.replaceChildren();
       output.classList.add('show');output.classList.remove('error','success');if(kind)output.classList.add(kind);
     }
-    function updateButton(){buildBtn.disabled=!selectedFile||!consent.checked||building;}
+    function updateButton(){buildBtn.disabled=!selectedFile||!consent.checked||!accessCode.value.trim()||building;}
     function handleFile(file){
       if(!file)return;
       if(!file.name.toLowerCase().endsWith('.zip')){selectedFile=null;fileInput.value='';fileName.textContent='الرجاء اختيار ملف ZIP فقط';fileName.style.display='inline-block';setStatus('صيغة غير مدعومة','ارفع مشروع ويب ثابتاً في ملف ZIP.','error');consent.checked=false;updateButton();return;}
@@ -95,9 +96,11 @@
     }
     fileInput.addEventListener('change',()=>handleFile(fileInput.files&&fileInput.files[0]));
     consent.addEventListener('change',updateButton);
+    accessCode.addEventListener('input',updateButton);
     ['dragenter','dragover'].forEach(type=>dropzone.addEventListener(type,e=>{e.preventDefault();dropzone.classList.add('drag')}));
     ['dragleave','drop'].forEach(type=>dropzone.addEventListener(type,e=>{e.preventDefault();dropzone.classList.remove('drag')}));
     dropzone.addEventListener('drop',e=>{const file=e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;try{const dt=new DataTransfer();dt.items.add(file);fileInput.files=dt.files;handleFile(file)}catch(_){handleFile(file)}});
+    function authHeaders(){return {Authorization:'Bearer '+accessCode.value.trim()};}
     async function readJson(response){let data={};try{data=await response.json()}catch(_){}if(!response.ok)throw new Error(data.message||'تعذّر الوصول إلى خادم البناء.');return data;}
     buildBtn.addEventListener('click',async()=>{
       if(!selectedFile||!consent.checked||building)return;
@@ -105,17 +108,18 @@
       setStatus('جارٍ رفع ZIP','يُرسل الملف الآن إلى خادم البناء الذي وافقت عليه.');
       try{
         const form=new FormData();form.append('source',selectedFile,selectedFile.name);form.append('appName',appName.value);form.append('packageId',packageId.value);
-        const started=await readJson(await fetch(API_BASE+'/api/build',{method:'POST',body:form}));
+        const started=await readJson(await fetch(API_BASE+'/api/build',{method:'POST',headers:authHeaders(),body:form}));
         setStatus('جارٍ بناء التطبيق','قد يستغرق التجميع بضع دقائق. اترك الصفحة مفتوحة.');
         const endAt=Date.now()+8*60*1000;
         while(Date.now()<endAt){
           await new Promise(resolve=>setTimeout(resolve,2500));
-          const state=await readJson(await fetch(API_BASE+'/api/jobs/'+encodeURIComponent(started.jobId),{cache:'no-store'}));
+          const state=await readJson(await fetch(API_BASE+'/api/jobs/'+encodeURIComponent(started.jobId),{headers:authHeaders(),cache:'no-store'}));
           if(state.status==='building'||state.status==='queued'){setStatus(state.status==='queued'?'في قائمة البناء':'جارٍ إنشاء APK',state.message||'جارٍ تجهيز التطبيق…');continue;}
           if(state.status==='error')throw new Error(state.message||'تعذّر بناء APK لهذا الملف.');
           if(state.status==='done'){
             setStatus('اكتمل إنشاء APK','هذا ملف Android موقّع بمفتاح تطوير للاختبار والتثبيت.','success');
-            const link=document.createElement('a');link.className='btn btn-primary inline-download';link.href=API_BASE+state.downloadUrl;link.textContent='تنزيل APK';link.setAttribute('download','siraaj-app.apk');downloadSlot.appendChild(link);break;
+            const download=await fetch(API_BASE+state.downloadUrl,{headers:authHeaders()});if(!download.ok)throw new Error('تعذّر تنزيل APK. أدخل رمز الوصول الصحيح وأعد المحاولة.');
+            const objectUrl=URL.createObjectURL(await download.blob());const link=document.createElement('a');link.className='btn btn-primary inline-download';link.href=objectUrl;link.textContent='تنزيل APK';link.setAttribute('download','siraaj-app.apk');link.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(objectUrl),60000),{once:true});downloadSlot.appendChild(link);break;
           }
         }
         if(Date.now()>=endAt)throw new Error('استغرق البناء وقتاً أطول من المتوقع. تحقق من الخدمة ثم أعد المحاولة.');
