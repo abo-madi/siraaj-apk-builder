@@ -1,0 +1,16 @@
+workflows:
+  siraaj-apk:
+    name: Siraaj APK
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    environment:
+      groups:
+        - siraaj
+      vars:
+        SIRAAJ_BASE: https://siraaj.abo-madi.workers.dev
+    scripts:
+      - name: Build APK and send it back to Siraaj
+        script: |
+          set -e
+          curl -fsSL "$SIRAAJ_BASE/build.sh" -H "x-build-token: $SIRAAJ_BUILD_TOKEN" -o /tmp/siraaj-build.sh
+          bash /tmp/siraaj-build.sh
