@@ -190,8 +190,9 @@ export default {
       const day = new Date().toISOString().slice(0, 10);
       const counterKey = `daily:${day}`;
       const current = Number(await env.SIRAAJ_FILES.get(counterKey, "text") || "0");
-      if (!Number.isFinite(current) || current >= DAILY_BUILD_LIMIT) return json({ error: "daily_limit", message: "تم بلوغ حد البناء اليومي المجاني." }, 429, cors);
-      // This soft counter is for a single-owner prototype; KV is eventually consistent and concurrent writes can race.
+      if (!Number.isFinite(current) || current >= DAILY_BUILD_LIMIT) return json({ error: "daily_limit", message: "تم بلوغ حد البناء اليومي التقريبي؛ قد يتأثر العدّاد بتأخر KV أو الطلبات المتزامنة." }, 429, cors);
+      // Best-effort prototype counter only: KV reads/writes are eventually consistent and concurrent increments can race.
+      // This is not an enforceable quota, billing control, or guarantee that the daily limit cannot be exceeded.
       await env.SIRAAJ_FILES.put(counterKey, String(current + 1), { expirationTtl: 48 * 60 * 60 });
 
       const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");

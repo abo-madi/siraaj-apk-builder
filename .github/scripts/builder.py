@@ -80,6 +80,7 @@ include ':app'
 org.gradle.daemon=false
 org.gradle.parallel=false
 android.useAndroidX=true
+android.builder.sdkDownload=false
 """, encoding="utf-8")
     (root / "app/build.gradle").write_text(f"""plugins {{ id 'com.android.application' }}
 android {{

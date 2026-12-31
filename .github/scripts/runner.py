@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,6 +24,12 @@ class RunnerFailure(Exception):
     pass
 
 
+class WorkerHTTPError(RunnerFailure):
+    def __init__(self, status: int):
+        self.status = status
+        super().__init__(f"worker_http_{status}")
+
+
 def worker_request(base: str, token: str, path: str, method: str = "GET", data: bytes | None = None, content_type: str | None = None):
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     if data is not None:
@@ -36,8 +43,21 @@ def worker_request(base: str, token: str, path: str, method: str = "GET", data: 
             if len(body) > MAX_APK_BYTES:
                 raise RunnerFailure("response_too_large")
             return response.headers, body
-    except (urllib.error.URLError, TimeoutError, OSError, urllib.error.HTTPError):
+    except urllib.error.HTTPError as exc:
+        raise WorkerHTTPError(exc.code) from None
+    except (urllib.error.URLError, TimeoutError, OSError):
         raise RunnerFailure("worker_request_failed") from None
+
+
+def worker_request_retry(base: str, token: str, path: str, method: str = "GET", data: bytes | None = None, content_type: str | None = None, attempts: int = 22):
+    """Retry only 404 responses that can result from KV propagation lag; keep retries bounded."""
+    for attempt in range(attempts):
+        try:
+            return worker_request(base, token, path, method, data, content_type)
+        except WorkerHTTPError as exc:
+            if exc.status != 404 or attempt + 1 == attempts:
+                raise
+            time.sleep(min(0.5 * (2 ** attempt), 4.0))
 
 
 def require_environment() -> tuple[str, str, str]:
@@ -56,7 +76,7 @@ def require_environment() -> tuple[str, str, str]:
 
 def post_failure(base: str, token: str, build_id: str) -> None:
     try:
-        worker_request(base, token, f"/runner/jobs/{build_id}/fail", "POST", b"{}", "application/json")
+        worker_request_retry(base, token, f"/runner/jobs/{build_id}/fail", "POST", b"{}", "application/json")
     except Exception:
         pass
 
@@ -69,8 +89,8 @@ def run() -> int:
         return 2
 
     try:
-        worker_request(base, token, "/runner/jobs/start", "POST", json.dumps({"build_id": build_id}).encode(), "application/json")
-        _, raw_config = worker_request(base, token, f"/runner/jobs/{build_id}/config")
+        worker_request_retry(base, token, "/runner/jobs/start", "POST", json.dumps({"build_id": build_id}).encode(), "application/json")
+        _, raw_config = worker_request_retry(base, token, f"/runner/jobs/{build_id}/config")
         try:
             config = json.loads(raw_config)
             site_url = normalize_site_url(config["site_url"])
@@ -108,7 +128,7 @@ def run() -> int:
             if not apk_path.is_file() or apk_path.stat().st_size < 10_000 or apk_path.stat().st_size > MAX_APK_BYTES:
                 raise RunnerFailure("apk_missing_or_large")
             apk = apk_path.read_bytes()
-            worker_request(base, token, f"/runner/jobs/{build_id}/complete", "POST", apk, "application/vnd.android.package-archive")
+            worker_request_retry(base, token, f"/runner/jobs/{build_id}/complete", "POST", apk, "application/vnd.android.package-archive")
         print("Siraaj build completed. No user project or APK artifact was uploaded to GitHub.")
         return 0
     except (RunnerFailure, InvalidProject, subprocess.TimeoutExpired, OSError, ValueError):

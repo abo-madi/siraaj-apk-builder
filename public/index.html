@@ -81,6 +81,8 @@
     function authHeaders(){return {Authorization:'Bearer '+accessCode.value.trim()}}
     async function readJson(response){let body={};try{body=await response.json()}catch{}if(!response.ok)throw new Error(body.message||'تعذّر الوصول إلى خدمة البناء.');return body}
     async function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+    async function readJobState(jobId){const response=await fetch(API_BASE+'/api/jobs/'+encodeURIComponent(jobId),{headers:authHeaders(),cache:'no-store'});if(response.status===404)return null;return readJson(response)}
+    async function downloadApk(path){let response=null;for(let attempt=0;attempt<22;attempt++){response=await fetch(API_BASE+path,{headers:authHeaders(),cache:'no-store'});if(response.status!==404)break;if(attempt<21)await sleep(Math.min(500*(2**attempt),4000))}if(!response||!response.ok)throw new Error('تعذّر تنزيل ملف APK.');return response.blob()}
     buildButton.addEventListener('click',async()=>{
       if(buildButton.disabled||building)return;
       const url=validSiteUrl(siteInput.value);
@@ -89,16 +91,19 @@
       try{
         if(!API_BASE.startsWith('https://')||API_BASE.includes('__SIRAAJ_'))throw new Error('خدمة البناء لم تُربط بهذه الصفحة بعد.');
         const started=await readJson(await fetch(API_BASE+'/api/build',{method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({siteUrl:url,appName:appName.value,packageId:packageId.value})}));
+        if(typeof started.jobId!=='string'||!/^[a-f0-9]{32}$/.test(started.jobId))throw new Error('تعذّر الوصول إلى خدمة البناء.');
         showStatus('جارٍ بناء التطبيق','قد يستغرق ذلك بضع دقائق؛ أبقِ الصفحة مفتوحة.');
         const deadline=Date.now()+10*60*1000;
+        let observedBuilding=false;
         while(Date.now()<deadline){
           await sleep(3000);
-          const state=await readJson(await fetch(API_BASE+'/api/jobs/'+encodeURIComponent(started.jobId),{headers:authHeaders(),cache:'no-store'}));
-          if(state.status==='queued'||state.status==='building'){showStatus(state.status==='queued'?'في قائمة البناء':'جارٍ بناء APK',state.message||'جارٍ تجهيز التطبيق…');continue}
+          const state=await readJobState(started.jobId);
+          if(!state||!['queued','building','done','error'].includes(state.status)){showStatus('بانتظار ظهور حالة البناء','لم تظهر قراءة الحالة بعد؛ سنعيد التحقق تلقائيًا.');continue}
+          if(state.status==='queued'||state.status==='building'){if(state.status==='building')observedBuilding=true;const current=observedBuilding?'building':'queued';showStatus(current==='queued'?'في قائمة البناء':'جارٍ بناء APK',current==='queued'?'جارٍ انتظار بدء العامل…':'حالة البناء قيد التحديث؛ نتابع التحقق.');continue}
           if(state.status==='error')throw new Error(state.message||'تعذّر إكمال البناء.');
           if(state.status==='done'){
-            const response=await fetch(API_BASE+state.downloadUrl,{headers:authHeaders(),cache:'no-store'});if(!response.ok)throw new Error('تعذّر تنزيل ملف APK.');
-            const objectUrl=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=objectUrl;link.download='siraaj-app.apk';link.className='btn btn-primary download';link.textContent='تنزيل APK';link.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(objectUrl),60000),{once:true});
+            if(state.downloadUrl!=='/api/download/'+started.jobId)throw new Error('تعذّر تنزيل ملف APK.');
+            const objectUrl=URL.createObjectURL(await downloadApk(state.downloadUrl));const link=document.createElement('a');link.href=objectUrl;link.download='siraaj-app.apk';link.className='btn btn-primary download';link.textContent='تنزيل APK';link.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(objectUrl),60000),{once:true});
             showStatus('اكتمل إنشاء APK','ملف تجريبي يفتح الموقع داخل WebView.','success');downloadSlot.appendChild(link);return;
           }
         }

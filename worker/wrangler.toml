@@ -10,10 +10,10 @@ run_worker_first = ["/api/*", "/runner/*"]
 
 [[kv_namespaces]]
 binding = "SIRAAJ_FILES"
-id = "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
+id = "baaafca3791e4be69485d203c8a87360"
 
 [vars]
 GITHUB_REPOSITORY = "abo-madi/siraaj-apk-builder"
 GITHUB_WORKFLOW = "build-siraaj.yml"
 GITHUB_REF = "main"
-ALLOWED_ORIGIN = "https://replace-with-the-exact-site-origin.example"
+ALLOWED_ORIGIN = "https://siraaj-url-apk-builder.abo-madi.workers.dev"

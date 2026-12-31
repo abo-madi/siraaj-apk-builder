@@ -16,8 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SIRAAJ_WORKER_URL: ${{ secrets.SIRAAJ_WORKER_URL }}
-      SIRAAJ_RUNNER_TOKEN: ${{ secrets.SIRAAJ_RUNNER_TOKEN }}
       BUILD_ID: ${{ inputs.build_id }}
     steps:
       - name: Check out trusted builder source
@@ -34,9 +32,6 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$BUILD_ID" =~ ^[a-f0-9]{32}$ ]]
-          test -n "$SIRAAJ_WORKER_URL"
-          test -n "$SIRAAJ_RUNNER_TOKEN"
-          case "$SIRAAJ_WORKER_URL" in https://*) ;; *) exit 1 ;; esac
           test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           test -f "$SDK/platforms/android-35/android.jar"
@@ -44,5 +39,8 @@ jobs:
           test -x "${JAVA_HOME}/bin/java"
 
       - name: Build the trusted WebView wrapper and return APK to the Worker
+        env:
+          SIRAAJ_WORKER_URL: ${{ secrets.SIRAAJ_WORKER_URL }}
+          SIRAAJ_RUNNER_TOKEN: ${{ secrets.SIRAAJ_RUNNER_TOKEN }}
         shell: bash
         run: python3 .github/scripts/runner.py

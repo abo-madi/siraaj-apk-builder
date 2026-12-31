@@ -66,15 +66,48 @@ class AndroidWrapperTests(unittest.TestCase):
 
     def test_workflow_has_only_random_id_input_and_never_uploads_artifacts(self):
         workflow = (ROOT / ".github/workflows/build-siraaj.yml").read_text()
+        runner = (ROOT / ".github/scripts/runner.py").read_text()
+        builder = (ROOT / ".github/scripts/builder.py").read_text()
         self.assertIn("build_id:", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("upload-artifact", workflow)
-        self.assertNotIn("sdkmanager", workflow)
-        self.assertNotIn("licenses --accept", workflow)
+        for content in (workflow, runner, builder):
+            self.assertNotIn("sdkmanager", content.lower())
+            self.assertNotIn("licenses --accept", content.lower())
+            self.assertNotIn("--licenses --accept", content.lower())
+        self.assertIn("test -f \"$SDK/platforms/android-35/android.jar\"", workflow)
+        self.assertIn("preinstalled_android_sdk_missing", runner)
         self.assertIn("contents: read", workflow)
         self.assertNotIn("siteUrl:", workflow)
         self.assertNotIn("appName:", workflow)
         self.assertNotIn("packageId:", workflow)
+        self.assertIn("        env:\n          SIRAAJ_WORKER_URL: ${{ secrets.SIRAAJ_WORKER_URL }}", workflow)
+        self.assertNotIn("    env:\n      SIRAAJ_WORKER_URL:", workflow)
+
+    def test_generated_gradle_template_never_installs_android_sdk_or_accepts_licenses(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "project"
+            project.mkdir()
+            write_android_project(project, "تجربة", "com.example.safe", "https://example.com", ROOT / "builder")
+            gradle_files = [project / "settings.gradle", project / "build.gradle", project / "app/build.gradle", project / "gradle.properties", project / "gradle/wrapper/gradle-wrapper.properties"]
+            for path in gradle_files:
+                content = path.read_text().lower()
+                self.assertNotIn("sdkmanager", content)
+                self.assertNotIn("licenses --accept", content)
+            self.assertIn("android.builder.sdkDownload=false", (project / "gradle.properties").read_text())
+
+    def test_ui_retries_missing_kv_reads_and_published_copy_matches(self):
+        source = (ROOT / "index.html").read_text()
+        published = (ROOT / "public/index.html").read_text()
+        self.assertEqual(source, published)
+        self.assertIn("if(response.status===404)return null", source)
+        self.assertIn("let observedBuilding=false", source)
+        self.assertIn("attempt<22", source)
+
+    def test_daily_kv_counter_is_documented_as_approximate_not_a_quota_guarantee(self):
+        worker = (ROOT / "worker/src/index.ts").read_text()
+        self.assertIn("not an enforceable quota, billing control, or guarantee", worker)
+        self.assertIn("قد يتأثر العدّاد بتأخر KV أو الطلبات المتزامنة", worker)
 
 
 if __name__ == "__main__":
