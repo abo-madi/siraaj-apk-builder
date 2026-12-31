@@ -1,0 +1,20 @@
+# Never commit user projects, APKs, build outputs, or secrets
+*.zip
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+.env.*
+*.secret
+local-secrets*
+
+# Local build/test residue
+__pycache__/
+*.py[cod]
+.gradle/
+.wrangler/
+build/
+app/build/
+.work/
+.tmp/

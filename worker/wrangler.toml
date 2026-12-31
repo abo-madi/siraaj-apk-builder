@@ -1,0 +1,19 @@
+name = "siraaj-url-apk-builder"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/runner/*"]
+
+[[kv_namespaces]]
+binding = "SIRAAJ_FILES"
+id = "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
+
+[vars]
+GITHUB_REPOSITORY = "abo-madi/siraaj-apk-builder"
+GITHUB_WORKFLOW = "build-siraaj.yml"
+GITHUB_REF = "main"
+ALLOWED_ORIGIN = "https://replace-with-the-exact-site-origin.example"

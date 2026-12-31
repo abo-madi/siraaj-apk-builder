@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10111b">
+  <meta name="description" content="سِراج: حوّل رابط موقع HTTPS إلى تطبيق Android يفتحه داخل WebView.">
+  <title>سِراج — من رابط إلى APK</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0e1019;--panel:#171a27;--line:#2b2e40;--text:#f6f5fb;--muted:#a8adbf;--violet:#b7a2ff;--mint:#8be4c3;--red:#ffb7bc;--radius:20px}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,rgba(119,89,220,.19),transparent 34rem),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}button,input{font:inherit}.page{width:min(740px,calc(100% - 28px));margin:0 auto}.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:850}.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:14px;background:linear-gradient(145deg,#c1b0ff,#7555dc);color:#181126;font-size:21px}.badge{border:1px solid #494068;color:#d5caff;background:#a58aff14;border-radius:999px;padding:5px 11px;font-size:12px}.intro{padding:46px 0 23px}.intro h1{font-size:clamp(30px,6vw,43px);line-height:1.25;margin:0 0 10px;letter-spacing:-.035em}.intro p{margin:0;color:var(--muted);max-width:650px}.card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(150deg,#1a1d2b,#151722);padding:24px;box-shadow:0 24px 70px #0005}.fields{display:grid;gap:15px}.field label{display:block;color:#d7d8e2;font-size:13px;font-weight:700;margin-bottom:6px}.input-row{display:flex;gap:9px}.field input{width:100%;min-width:0;padding:12px 13px;border:1px solid #36394c;border-radius:12px;background:#10121b;color:var(--text);outline:none}.field input:focus{border-color:#a98cff;box-shadow:0 0 0 3px #a98cff22}.field input[dir=ltr]{text-align:left;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px}.field input::placeholder{color:#777d91}.hint{margin:5px 0 0;color:#8f95a9;font-size:11px}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer;white-space:nowrap}.btn-secondary{border:1px solid #49415f;color:#e0d8ff;background:#9a7cf318}.btn-primary{width:100%;color:#171124;background:linear-gradient(135deg,#c0adff,#9677f2);padding:13px}.btn:disabled{opacity:.48;cursor:not-allowed}.check{font-size:12px;color:var(--muted);min-height:22px;margin:2px 0 0}.check.ok{color:var(--mint)}.check.bad{color:var(--red)}.consent{display:flex;gap:10px;align-items:flex-start;padding:13px;border:1px solid #504528;border-radius:12px;background:#f3c9690a;color:#d1cbbd;font-size:12px;cursor:pointer}.consent input{accent-color:#a78bfa;margin-top:5px;flex:none}.consent strong{color:#f4eddb}.build{margin-top:2px}.status{display:none;margin-top:16px;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#10121b}.status.show{display:block}.status strong{display:block;margin-bottom:3px}.status span{display:block;color:var(--muted);font-size:12px}.status.error{border-color:#69434b;background:#391e27}.status.error span{color:#f1c4c8}.status.success{border-color:#315748;background:#142b23}.status.success span{color:#b6dfcf}.download{display:inline-flex;margin-top:11px;text-decoration:none}.notice{margin:13px 2px 0;color:#aab0c0;font-size:12px}.notice strong{color:#ddd7f6}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 30px}.step{border:1px solid #26293a;background:#141621;border-radius:13px;padding:12px}.step b{display:block;color:#c6b7ff;font-size:12px}.step span{display:block;color:#a8adbf;font-size:11px;margin-top:2px}.foot{border-top:1px solid rgba(255,255,255,.07);padding:17px 0 26px;color:#858b9e;font-size:11px}
+    @media(max-width:560px){.top{height:66px}.intro{padding-top:32px}.card{padding:17px}.input-row{flex-direction:column}.input-row .btn{width:100%}.steps{grid-template-columns:1fr;gap:8px}.step{display:flex;gap:8px;align-items:center}.step b{flex:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="page top"><div class="brand"><span class="mark" aria-hidden="true">س</span><span>سِراج</span></div><span class="badge">تحويل رابط إلى APK</span></header>
+  <main class="page">
+    <section class="intro"><h1>موقعك كتطبيق أندرويد</h1><p>أدخل رابط موقع HTTPS، اختر اسم التطبيق ومعرّف الحزمة، ثم أنشئ APK يفتح الموقع داخل WebView.</p></section>
+    <section class="card" aria-labelledby="formTitle">
+      <h2 id="formTitle" style="font-size:18px;margin:0 0 17px">بيانات التطبيق</h2>
+      <div class="fields">
+        <div class="field"><label for="siteUrl">رابط الموقع</label><div class="input-row"><input id="siteUrl" type="url" inputmode="url" dir="ltr" placeholder="https://example.com" autocomplete="url" maxlength="2048" spellcheck="false" aria-describedby="urlHint urlCheck"><button class="btn btn-secondary" id="checkUrl" type="button">فحص الرابط</button></div><p class="hint" id="urlHint">استخدم عنوان HTTPS كاملًا. الفحص يتحقق من الصيغة واسم النطاق فقط، ولا يختبر استجابة الموقع.</p><p class="check" id="urlCheck" aria-live="polite">لم يُفحص الرابط بعد.</p></div>
+        <div class="field"><label for="appName">اسم التطبيق</label><input id="appName" type="text" value="تطبيقي" maxlength="42" autocomplete="off"></div>
+        <div class="field"><label for="packageId">معرّف الحزمة</label><input id="packageId" type="text" dir="ltr" value="com.siraaj.app" maxlength="150" autocomplete="off" spellcheck="false"><p class="hint">مثال: com.example.myapp — يبدأ كل جزء بحرف ويحتوي على نقطتين أو أكثر.</p></div>
+        <div class="field"><label for="accessCode">رمز الوصول</label><input id="accessCode" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="أدخل رمز البناء الخاص بك"><p class="hint">لا يُحفظ في الموقع؛ يُرسل إلى خدمة البناء عبر HTTPS عند الطلب.</p></div>
+        <label class="consent"><input id="consent" type="checkbox"><span><strong>أوافق على إرسال رابط الموقع وبيانات التطبيق إلى خدمة البناء.</strong><br>لن تُرفع ملفات الموقع؛ يفتح APK الرابط مباشرةً على جهازك.</span></label>
+        <button class="btn btn-primary build" id="buildBtn" type="button" disabled>إنشاء APK</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"><strong id="statusTitle"></strong><span id="statusText"></span><div id="downloadSlot"></div></div>
+    </section>
+    <div class="steps" aria-label="خطوات البناء"><div class="step"><b>١</b><span>تحقق من الرابط واضبط بيانات التطبيق</span></div><div class="step"><b>٢</b><span>يُبنى غلاف Android موثوق يفتح الموقع</span></div><div class="step"><b>٣</b><span>نزّل APK للتثبيت والتجربة</span></div></div>
+    <p class="notice"><strong>ملاحظة:</strong> يدعم التطبيق روابط HTTPS فقط. فحص الصيغة لا يضمن أن الموقع يعمل. APK تجريبي موقّع بمفتاح تطوير، وليس جاهزًا للنشر على Google Play.</p>
+  </main>
+  <footer class="page foot">سِراج · رابط الموقع وبيانات البناء تبقى مؤقتة على خدمة البناء، وملف APK متاح للتنزيل لمدة محدودة.</footer>
+  <script>
+    'use strict';
+    const API_BASE=location.origin;
+    const siteInput=document.getElementById('siteUrl');
+    const appName=document.getElementById('appName');
+    const packageId=document.getElementById('packageId');
+    const accessCode=document.getElementById('accessCode');
+    const consent=document.getElementById('consent');
+    const checkButton=document.getElementById('checkUrl');
+    const checkResult=document.getElementById('urlCheck');
+    const buildButton=document.getElementById('buildBtn');
+    const statusBox=document.getElementById('status');
+    const statusTitle=document.getElementById('statusTitle');
+    const statusText=document.getElementById('statusText');
+    const downloadSlot=document.getElementById('downloadSlot');
+    let verifiedUrl='';
+    let building=false;
+
+    function validSiteUrl(raw){
+      if(typeof raw!=='string'||raw.length>2048)return null;
+      let url;try{url=new URL(raw.trim())}catch{return null}
+      const host=url.hostname.toLowerCase().replace(/\.$/,'');
+      if(url.protocol!=='https:'||url.username||url.password||!host||!host.includes('.')||host.includes(':'))return null;
+      if(/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host))return null;
+      if(host==='localhost'||host.endsWith('.localhost')||host.endsWith('.local')||host.endsWith('.internal')||host.endsWith('.test'))return null;
+      const labels=host.split('.');
+      if(labels.some(label=>!label||label.length>63||! /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)))return null;
+      if(!/[a-z]/i.test(labels[labels.length-1]))return null;
+      return url.href;
+    }
+    function validPackage(value){return /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(value.trim())&&value.length<=150}
+    function showStatus(heading,text,kind=''){
+      statusTitle.textContent=heading;statusText.textContent=text;downloadSlot.replaceChildren();
+      statusBox.classList.add('show');statusBox.classList.remove('error','success');if(kind)statusBox.classList.add(kind);
+    }
+    function refreshButton(){buildButton.disabled=building||!verifiedUrl||!validPackage(packageId.value)||!appName.value.trim()||!accessCode.value.trim()||!consent.checked}
+    checkButton.addEventListener('click',()=>{
+      const normalized=validSiteUrl(siteInput.value);
+      if(!normalized){verifiedUrl='';checkResult.textContent='الرابط غير صالح. استخدم نطاقًا عامًا يبدأ بـ https://.';checkResult.className='check bad';refreshButton();return}
+      siteInput.value=normalized;verifiedUrl=normalized;checkResult.textContent='صيغة الرابط صحيحة وتستخدم HTTPS. لم نختبر استجابة الموقع.';checkResult.className='check ok';refreshButton();
+    });
+    siteInput.addEventListener('input',()=>{verifiedUrl='';consent.checked=false;checkResult.textContent='أعد فحص الرابط بعد آخر تعديل.';checkResult.className='check';refreshButton()});
+    for(const field of [appName,packageId])field.addEventListener('input',()=>{consent.checked=false;refreshButton()});
+    for(const field of [packageId,accessCode,consent])field.addEventListener('input',refreshButton);
+    consent.addEventListener('change',refreshButton);accessCode.addEventListener('input',refreshButton);
+    function authHeaders(){return {Authorization:'Bearer '+accessCode.value.trim()}}
+    async function readJson(response){let body={};try{body=await response.json()}catch{}if(!response.ok)throw new Error(body.message||'تعذّر الوصول إلى خدمة البناء.');return body}
+    async function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+    buildButton.addEventListener('click',async()=>{
+      if(buildButton.disabled||building)return;
+      const url=validSiteUrl(siteInput.value);
+      if(!url||url!==verifiedUrl){showStatus('افحص الرابط أولًا','تحقق من الصيغة بعد آخر تعديل.','error');return}
+      building=true;refreshButton();buildButton.textContent='جارٍ إنشاء APK…';showStatus('جارٍ بدء البناء','يُرسل الرابط وبيانات التطبيق إلى خدمة البناء.');
+      try{
+        if(!API_BASE.startsWith('https://')||API_BASE.includes('__SIRAAJ_'))throw new Error('خدمة البناء لم تُربط بهذه الصفحة بعد.');
+        const started=await readJson(await fetch(API_BASE+'/api/build',{method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({siteUrl:url,appName:appName.value,packageId:packageId.value})}));
+        showStatus('جارٍ بناء التطبيق','قد يستغرق ذلك بضع دقائق؛ أبقِ الصفحة مفتوحة.');
+        const deadline=Date.now()+10*60*1000;
+        while(Date.now()<deadline){
+          await sleep(3000);
+          const state=await readJson(await fetch(API_BASE+'/api/jobs/'+encodeURIComponent(started.jobId),{headers:authHeaders(),cache:'no-store'}));
+          if(state.status==='queued'||state.status==='building'){showStatus(state.status==='queued'?'في قائمة البناء':'جارٍ بناء APK',state.message||'جارٍ تجهيز التطبيق…');continue}
+          if(state.status==='error')throw new Error(state.message||'تعذّر إكمال البناء.');
+          if(state.status==='done'){
+            const response=await fetch(API_BASE+state.downloadUrl,{headers:authHeaders(),cache:'no-store'});if(!response.ok)throw new Error('تعذّر تنزيل ملف APK.');
+            const objectUrl=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=objectUrl;link.download='siraaj-app.apk';link.className='btn btn-primary download';link.textContent='تنزيل APK';link.addEventListener('click',()=>setTimeout(()=>URL.revokeObjectURL(objectUrl),60000),{once:true});
+            showStatus('اكتمل إنشاء APK','ملف تجريبي يفتح الموقع داخل WebView.','success');downloadSlot.appendChild(link);return;
+          }
+        }
+        throw new Error('انتهت مهلة الانتظار. أعد المحاولة لاحقًا.');
+      }catch(error){showStatus('لم يكتمل البناء',error instanceof Error?error.message:'تعذّر الاتصال بخدمة البناء.','error')}
+      finally{building=false;buildButton.textContent='إنشاء APK';refreshButton()}
+    });
+    refreshButton();
+  </script>
+</body>
+</html>
